@@ -30,7 +30,34 @@ Szczegóły są w [projekcie rozwiązania](docs/05-projekt-rozwiazania/README.md
 
 ## Jak uruchomić
 
-System jest w budowie. Instrukcję uruchomienia serwera, symulatora i panelu dopiszemy w historyjce D-07 (zadanie T4).
+Kod jest w dwóch katalogach: `api/` (serwer Go, SQLite, API dla partnerów i panelu) oraz `web/` (Next.js: sklep i panel). Wymagania: Windows x64, Node.js 24.12+, Go 1.27.4+ i GCC (sterownik SQLite używa CGO).
+
+```powershell
+npm ci --prefix web
+.\start.ps1
+```
+
+`start.ps1` kompiluje i uruchamia serwer, czeka na `/health`, a potem uruchamia aplikację www. Logi i numery procesów zapisuje w `.logs/`. Sam frontend: `.\start.ps1 -FrontendOnly` albo `npm run dev` w `web/`.
+
+| Co | Adres |
+| :- | :- |
+| Sklep | http://127.0.0.1:3000/ |
+| Panel | http://127.0.0.1:3000/admin |
+| API D | http://127.0.0.1:8080/api |
+| Stan serwera | http://127.0.0.1:8080/health |
+
+Adres API dla aplikacji www ustawia `NEXT_PUBLIC_API_BASE_URL` w `web/.env.local` (wzór w `web/.env.example`). Logowanie zawsze idzie przez Firebase Authentication. Do panelu wchodzą tylko konta zatwierdzone przez administratora w zakładce **Użytkownicy** (opis w [api/README.md](api/README.md#konta-panelu)).
+
+Sprawdzenie zmian:
+
+```powershell
+cd web; npm run typecheck; npm test; npm run build
+cd ..\api; go vet ./...; go test ./...
+```
+
+Paczkę do przekazania (`HappyVoucher.bat`, jeden plik z projektem i skryptem uruchamiającym) buduje `python scripts/build-launcher.py`. Plik nie jest trzymany w repozytorium.
+
+Symulator partnerów (`cmd/partnersim`) nie jest jeszcze gotowy. Kontrolery API dla partnerów w `api/app/handlers.go` zwracają na razie HTTP 501; panel korzysta z własnego adaptera (`api/app/panel*.go`).
 
 ## Linki
 

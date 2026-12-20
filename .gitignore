@@ -1,0 +1,24 @@
+# dependencies and builds
+node_modules/
+.next/
+.next-qa/
+out/
+.firebase/
+
+# local data, logs, secrets
+.data/
+.logs/
+.cache/
+.tools/
+*.log
+.env*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# generated launcher (scripts/build-launcher.py)
+HappyVoucher.bat
