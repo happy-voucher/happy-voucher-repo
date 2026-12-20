@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.next-qa/
+.data/
+.firebase/
+firestore-debug.log
+database-debug.log
+firebase-debug.log
+.env*
+!.env.example
+*.log
+out/
+next-env.d.ts
+*.tsbuildinfo

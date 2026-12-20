@@ -1,0 +1,492 @@
+/* ============================================================
+   Subpages (regulamin, polityka) + shared 90s toggle +
+   90s skin for subpages and the admin panel (html[data-retro]).
+   ============================================================ */
+
+/* ---------- toggle (subpages + admin) ---------- */
+.hv-retro-toggle {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #eceef6;
+  color: #12141c;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.3s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.hv-retro-toggle:hover {
+  background: #12141c;
+  color: #fff;
+  transform: rotate(-4deg);
+}
+.admin-app .hv-retro-toggle {
+  background: var(--surface2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+.admin-app .hv-retro-toggle:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---------- legal subpages ---------- */
+.lg {
+  --lg-accent: #3e6bff;
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #f3f4f9;
+  color: #12141c;
+  font-family: var(--font-sans);
+}
+.lg-grid {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 620px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23d8dcea'/%3E%3C/svg%3E");
+  -webkit-mask: radial-gradient(ellipse 70% 80% at 50% 0%, #000 30%, #0000 75%);
+  mask: radial-gradient(ellipse 70% 80% at 50% 0%, #000 30%, #0000 75%);
+  pointer-events: none;
+}
+.lg-star {
+  position: absolute;
+  color: var(--lg-accent);
+  pointer-events: none;
+  animation: lg-spin 18s linear infinite;
+}
+.lg-star-a {
+  top: 150px;
+  right: 9%;
+  width: 46px;
+  height: 46px;
+}
+.lg-star-b {
+  top: 420px;
+  left: 6%;
+  width: 22px;
+  height: 22px;
+  animation-direction: reverse;
+}
+.lg-head {
+  position: sticky;
+  top: 14px;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 0;
+}
+.lg-capsule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100% - 32px, 1040px);
+  min-height: 64px;
+  padding: 8px 8px 8px 22px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 12px 32px -16px rgb(30 40 90 / 0.25);
+}
+.lg-brand {
+  display: inline-block;
+  margin-right: auto;
+  color: #12141c;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lg-brand > span {
+  color: var(--lg-accent);
+}
+.lg-brand svg {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 0.12em;
+  vertical-align: 0.62em;
+  color: var(--lg-accent);
+}
+.lg-nav {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(18 20 28 / 0.045);
+}
+.lg-nav a {
+  padding: 9px 16px;
+  border-radius: 999px;
+  color: #2b2f3d;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.lg-nav a:hover {
+  color: #12141c;
+}
+.lg-nav a[aria-current="page"] {
+  background: #fff;
+  color: #2a52e8;
+  box-shadow: 0 6px 16px -8px rgb(30 40 90 / 0.3);
+}
+.lg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--lg-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.25s,
+    transform 0.3s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.lg-back:hover {
+  background: #12141c;
+  color: #fff;
+}
+.lg-back svg {
+  width: 16px;
+  height: 16px;
+}
+.lg-main {
+  position: relative;
+  width: min(100% - 32px, 820px);
+  margin: 0 auto;
+  padding: 90px 0 64px;
+}
+.lg-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a52e8;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px -6px rgb(18 20 28 / 0.12);
+  animation: lg-rise 0.6s both;
+}
+.lg-kicker::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lg-accent);
+}
+.lg h1 {
+  margin: 18px 0 28px;
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  animation: lg-rise 0.7s 0.08s both;
+}
+.lg-slash {
+  color: var(--lg-accent);
+}
+.lg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 32px;
+  background: #fff;
+  color: #2b2f3d;
+  font-size: 16.5px;
+  line-height: 1.8;
+  box-shadow:
+    0 2px 6px rgb(18 20 28 / 0.04),
+    0 18px 40px -18px rgb(30 40 90 / 0.18);
+  animation: lg-rise 0.8s 0.16s both;
+}
+.lg-card p {
+  margin: 0;
+  padding-left: 18px;
+  border-left: 3px solid #e5ebff;
+}
+.lg-card p:first-child {
+  border-left-color: var(--lg-accent);
+  color: #12141c;
+  font-weight: 600;
+}
+.lg-foot {
+  margin-top: 28px;
+  color: #6b7184;
+  font-size: 14px;
+  text-align: center;
+}
+.lg-foot a {
+  color: #2a52e8;
+}
+@keyframes lg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes lg-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (max-width: 760px) {
+  .lg-nav {
+    display: none;
+  }
+  .lg-capsule {
+    padding-left: 18px;
+  }
+  .lg-back {
+    padding: 0 14px;
+  }
+  .lg-main {
+    padding-top: 56px;
+  }
+}
+@media (max-width: 480px) {
+  .lg-capsule {
+    gap: 6px;
+    min-height: 58px;
+    padding: 6px 6px 6px 16px;
+  }
+  .lg-brand {
+    font-size: 16px;
+  }
+  .lg-back {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .lg-back svg {
+    display: none;
+  }
+  .hv-retro-toggle {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+/* ============================================================
+   90s skin for subpages + admin (html[data-retro])
+   ============================================================ */
+html[data-retro] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.35) 0 2px,
+      transparent 2px 4px
+    ),
+    #fff;
+  opacity: 0;
+  animation: rt-boot 0.8s steps(8) both;
+}
+html[data-retro] :is(.lg, .admin-app, .admin-login),
+html[data-retro] :is(.lg, .admin-app, .admin-login) * {
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-retro] :is(.lg, .admin-login) {
+  background: #000080
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='8' cy='10' r='1'/%3E%3Ccircle cx='40' cy='6' r='.8'/%3E%3Ccircle cx='54' cy='34' r='1.2'/%3E%3Ccircle cx='22' cy='44' r='.7'/%3E%3Ccircle cx='34' cy='58' r='1'/%3E%3C/g%3E%3Cpath d='M30 22l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z' fill='%23ffff00'/%3E%3C/svg%3E") !important;
+  color: #fff !important;
+  font-family:
+    "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive !important;
+}
+html[data-retro]
+  :is(.lg, .admin-app, .admin-login)
+  :is(
+    button,
+    input,
+    select,
+    textarea,
+    a,
+    h1,
+    h2,
+    h3,
+    p,
+    span,
+    td,
+    th,
+    label,
+    small,
+    b,
+    strong
+  ) {
+  font-family: inherit;
+}
+html[data-retro] .lg-grid {
+  display: none;
+}
+html[data-retro] .lg-star {
+  color: #ff0;
+  animation-duration: 2s;
+}
+html[data-retro]
+  :is(
+    .lg-capsule,
+    .lg-card,
+    .lg-kicker,
+    .admin-login-card,
+    .admin-login-label
+  ) {
+  border: 3px outset #fff !important;
+  background: #c0c0c0 !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  color: #000 !important;
+}
+html[data-retro] .lg-card p {
+  border-left: 0;
+  padding-left: 0;
+  color: #000;
+}
+html[data-retro] .lg-kicker {
+  color: #f00 !important;
+  animation: rt-blink 1s steps(1) infinite;
+}
+html[data-retro] :is(.lg h1, .admin-login-card h1, .admin-app h1) {
+  font-family: Impact, "Arial Black", sans-serif !important;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em !important;
+  color: #ff0 !important;
+  text-shadow:
+    3px 3px 0 #f0f,
+    6px 6px 0 #000;
+  animation: rt-rainbow 2.4s steps(6) infinite;
+}
+html[data-retro] .lg-slash {
+  color: inherit;
+}
+html[data-retro] :is(.lg-nav a, .lg-brand, .lg-foot a, .admin-login a) {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #0000ee !important;
+  text-decoration: underline !important;
+}
+html[data-retro] .lg-brand,
+html[data-retro] .admin-login-brand {
+  font-family: "Times New Roman", serif !important;
+  font-style: italic;
+}
+html[data-retro] .lg-foot,
+html[data-retro] .lg-foot a,
+html[data-retro] .admin-login-back,
+html[data-retro] .admin-login-footer {
+  color: #0ff !important;
+}
+html[data-retro]
+  :is(
+    .hv-retro-toggle,
+    .lg-back,
+    .admin-login-card button,
+    .admin-app button:not([role="switch"])
+  ) {
+  border: 2px outset #fff !important;
+  background: #c0c0c0 !important;
+  color: #000 !important;
+  box-shadow: 1px 1px 0 #000 !important;
+  font-weight: 700;
+}
+html[data-retro] .hv-retro-toggle {
+  background: #ff0 !important;
+}
+html[data-retro] :is(.hv-retro-toggle, .lg-back, .admin-app button):active {
+  border-style: inset !important;
+}
+
+/* admin panel: Windows 95 desktop. Tokens are set inline by the panel,
+   so these overrides need !important to win. */
+html[data-retro] .admin-app {
+  --bg: #008080 !important;
+  --bgGlass: #008080 !important;
+  --surface: #c0c0c0 !important;
+  --surface2: #d4d0c8 !important;
+  --line: #808080 !important;
+  --line2: #808080 !important;
+  --ink: #000 !important;
+  --ink2: #202020 !important;
+  --ink3: #404040 !important;
+  --accent: #000080 !important;
+  --accentH: #0000aa !important;
+  --accentText: #0000ee !important;
+  --ring: rgba(0, 0, 128, 0.3) !important;
+  --grid: #a0a0a0 !important;
+  --side: #c0c0c0 !important;
+  --sideInk: #000 !important;
+  --sideInk2: #202020 !important;
+  --sideAct: #000080 !important;
+  --sideActiveFg: #fff !important;
+  --sideLine: #808080 !important;
+  --toast: #000080 !important;
+  color-scheme: light !important;
+  font-family:
+    "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive !important;
+}
+html[data-retro]
+  .admin-app
+  :is(
+    section,
+    article,
+    table,
+    dialog,
+    [role="dialog"],
+    .admin-kpi,
+    .admin-chart,
+    .admin-sidebar,
+    .admin-toolbar
+  ) {
+  border: 3px outset #fff !important;
+  box-shadow: 3px 3px 0 #000 !important;
+}
+html[data-retro] .admin-app :is(input, select, textarea) {
+  border: 2px inset #fff !important;
+  background: #fff !important;
+}
+html[data-retro] .admin-app h1 {
+  color: #ff0 !important;
+}
+html[data-retro] .admin-app .admin-sidebar nav button[aria-current="page"] {
+  background: #000080 !important;
+  color: #fff !important;
+  border-style: inset !important;
+}
+html[data-retro] .admin-app tbody tr:hover {
+  background: #ffff99;
+}
+html[data-retro] .admin-app .admin-chart-bar {
+  background: #000080 !important;
+}
+/* links sitting directly on the navy star background stay readable */
+html[data-retro] .admin-login a:is(.admin-login-brand, .admin-login-back),
+html[data-retro] .admin-login a:is(.admin-login-brand, .admin-login-back) * {
+  color: #0ff !important;
+}

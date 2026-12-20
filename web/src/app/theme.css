@@ -1,0 +1,478 @@
+/* ============================================================
+   Theme switch (2026 light / 2026 dark / 90s) + the dark theme
+   for the landing page, subpages and admin login. The admin
+   panel itself gets its dark tokens from admin/theme.js.
+   ============================================================ */
+
+/* ---------- switch ---------- */
+.hv-theme-switch {
+  --ts-bg: #eceef6;
+  --ts-pill: #fff;
+  --ts-ink: #12141c;
+  --ts-muted: #646a7c;
+  --ts-w: 38px;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(3, var(--ts-w));
+  height: 44px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ts-bg);
+  isolation: isolate;
+}
+.universe-page .hv-theme-switch {
+  --ts-bg: var(--u-surface-2);
+  --ts-pill: var(--u-surface);
+  --ts-ink: var(--u-ink);
+  --ts-muted: var(--u-muted);
+}
+.admin-app .hv-theme-switch {
+  --ts-bg: var(--surface2);
+  --ts-pill: var(--surface);
+  --ts-ink: var(--ink);
+  --ts-muted: var(--ink3);
+  height: 40px;
+  --ts-w: 34px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+.hv-ts-pill {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: -1;
+  width: var(--ts-w);
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: var(--ts-pill);
+  box-shadow: 0 4px 12px -6px rgb(18 20 40 / 0.35);
+  opacity: 0;
+  transform: translateX(calc(var(--ts-index) * var(--ts-w)));
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+    opacity 0.2s;
+}
+.hv-theme-switch[data-ready] .hv-ts-pill {
+  opacity: 1;
+}
+.hv-theme-switch button {
+  display: grid;
+  place-items: center;
+  width: var(--ts-w);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ts-muted);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.hv-theme-switch button:hover,
+.hv-theme-switch button[aria-checked="true"] {
+  color: var(--ts-ink);
+}
+.hv-theme-switch button[data-option="light"][aria-checked="true"] {
+  color: #e2a400;
+}
+.hv-theme-switch button[data-option="dark"][aria-checked="true"] {
+  color: #5b82ff;
+}
+.hv-theme-switch button:focus-visible {
+  outline: 2px solid #3e6bff;
+  outline-offset: 1px;
+}
+.hv-theme-switch svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.hv-theme-switch button[data-option="dark"] svg {
+  fill: currentColor;
+  stroke: none;
+}
+.hv-theme-switch button[data-option="light"]:hover svg,
+.hv-theme-switch button[data-option="light"][aria-checked="true"] svg {
+  transform: rotate(90deg);
+}
+.hv-theme-switch button[data-option="dark"]:hover svg,
+.hv-theme-switch button[data-option="dark"][aria-checked="true"] svg {
+  transform: rotate(-18deg);
+}
+.hv-theme-switch b {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.hv-theme-switch button[data-option="retro"]:hover b {
+  animation: ts-wobble 0.5s steps(2) 2;
+}
+@keyframes ts-wobble {
+  50% {
+    transform: rotate(-8deg) scale(1.1);
+  }
+}
+
+/* 90s: chunky Windows-style buttons, no sliding pill */
+html[data-retro] .hv-theme-switch,
+.universe-page[data-retro] .hv-theme-switch {
+  gap: 2px;
+  padding: 2px;
+  border: 2px inset #fff;
+  border-radius: 0;
+  background: #c0c0c0 !important;
+  box-shadow: none;
+}
+html[data-retro] .hv-theme-switch .hv-ts-pill {
+  display: none;
+}
+html[data-retro] .hv-theme-switch button,
+.universe-page[data-retro] .hv-theme-switch button {
+  border: 2px outset #fff !important;
+  border-radius: 0 !important;
+  background: #c0c0c0 !important;
+  color: #000 !important;
+  box-shadow: none !important;
+}
+html[data-retro] .hv-theme-switch button[aria-checked="true"],
+.universe-page[data-retro] .hv-theme-switch button[aria-checked="true"] {
+  border-style: inset !important;
+  background: #000080 !important;
+  color: #ff0 !important;
+}
+
+/* ============================================================
+   Dark theme — landing (.universe-page[data-theme="dark"])
+   ============================================================ */
+.universe-page[data-theme="dark"] {
+  --u-bg: #0e1015;
+  --u-surface: #171a22;
+  --u-surface-2: #21252f;
+  --u-surface-3: #2a2f3b;
+  --u-ink: #eef0f6;
+  --u-ink-2: #c9cdd9;
+  --u-muted: #9399ab;
+  --u-border: #2a2f3b;
+  --u-accent: #5b82ff;
+  --u-accent-ink: #9db3ff;
+  --u-accent-soft: #1f2740;
+  --u-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px -6px rgb(0 0 0 / 0.45);
+  --u-shadow-md: 0 2px 6px rgb(0 0 0 / 0.3), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --u-shadow-lg: 0 30px 80px -30px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+.universe-page[data-theme="dark"] :is(.u-tone-masaz, .u-offer-masaz) {
+  --tone: #9b88e0;
+  --tone-soft: #262238;
+  --tone-ink: #c9bcf5;
+}
+.universe-page[data-theme="dark"] :is(.u-tone-fitness, .u-offer-fitness) {
+  --tone: #e39a75;
+  --tone-soft: #33251e;
+  --tone-ink: #f0bf9f;
+}
+.universe-page[data-theme="dark"] :is(.u-tone-hotel, .u-offer-hotel) {
+  --tone: #79a3e8;
+  --tone-soft: #1c2638;
+  --tone-ink: #a9c6f5;
+}
+.universe-page[data-theme="dark"] :is(.u-tone-package, .u-offer-package) {
+  --tone: #5cc39c;
+  --tone-soft: #19302a;
+  --tone-ink: #9fdcc3;
+}
+
+/* glass surfaces */
+.universe-page[data-theme="dark"] .u-capsule {
+  background: rgb(23 26 34 / 0.66);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    var(--u-shadow-md);
+}
+.universe-page[data-theme="dark"] .u-header[data-scrolled="true"] .u-capsule {
+  background: rgb(23 26 34 / 0.86);
+}
+.universe-page[data-theme="dark"] .u-hero-category {
+  background: rgb(23 26 34 / 0.72);
+}
+.universe-page[data-theme="dark"] .u-tabbar {
+  background: rgb(23 26 34 / 0.82);
+}
+.universe-page[data-theme="dark"] .u-tabbar .u-tab-pill {
+  background: var(--u-surface-3);
+}
+.universe-page[data-theme="dark"] .to-duration {
+  background: rgb(0 0 0 / 0.35);
+  color: var(--u-ink);
+}
+
+/* "ink as a fill" spots: keep contrast once ink turns light */
+.universe-page[data-theme="dark"]
+  .u-button:not(
+    .u-button-light,
+    .u-button-tonal,
+    .u-button-outline,
+    .u-button-black,
+    .ft-ghost
+  ) {
+  --fill: #eef0f6;
+  --fill-fg: #12141c;
+}
+.universe-page[data-theme="dark"] .u-button-light {
+  --btn-fg: #12141c;
+}
+.universe-page[data-theme="dark"] .u-button-black {
+  --btn-fg: #12141c;
+}
+.universe-page[data-theme="dark"] .ft-ghost {
+  --fill-fg: #12141c;
+}
+.universe-page[data-theme="dark"] .u-filters button[aria-pressed="true"],
+.universe-page[data-theme="dark"] .mk-filters .is-on {
+  background: var(--u-accent);
+  color: #fff;
+}
+.universe-page[data-theme="dark"]
+  :is(.st-who.is-them, .pk-code, .fq-more, .mk-signal b) {
+  background: #2c3242;
+  color: #fff;
+}
+.universe-page[data-theme="dark"] :is(.to-buy, .ct-again):hover {
+  background: #eef0f6;
+  color: #12141c;
+}
+
+/* always-dark blocks stay darker than the page, with a hairline edge */
+.universe-page[data-theme="dark"] .ct-stage,
+.universe-page[data-theme="dark"] .ft-card {
+  background: #07080c;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+.universe-page[data-theme="dark"] .u-dark-band {
+  --band: #07080c;
+  --band-card: #12141b;
+  border-block: 1px solid rgb(255 255 255 / 0.06);
+}
+
+/* dotted / gridded textures in dark tints */
+.universe-page[data-theme="dark"] .u-grid-base,
+.universe-page[data-theme="dark"] .mk-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23262b38'/%3E%3C/svg%3E");
+}
+.universe-page[data-theme="dark"] .u-packages {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='1.5' cy='1.5' r='1.2' fill='%23272c38'/%3E%3C/svg%3E");
+}
+.universe-page[data-theme="dark"] :is(.u-checker-result, .mk-result) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='1.5' cy='1.5' r='1.1' fill='%23303644'/%3E%3C/svg%3E");
+}
+.universe-page[data-theme="dark"] .fq-body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='1.5' cy='1.5' r='1.1' fill='%23232835'/%3E%3C/svg%3E");
+}
+.universe-page[data-theme="dark"] :is(.to-scene, .pk-scene, .pt-cover) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.1' fill='%23ffffff' fill-opacity='.1'/%3E%3C/svg%3E");
+}
+
+/* contact form */
+.universe-page[data-theme="dark"] .ct-field :is(input, textarea):hover {
+  background: var(--u-surface-3);
+}
+.universe-page[data-theme="dark"] .ct-field[data-error] :is(input, textarea),
+.universe-page[data-theme="dark"] .ct-notice {
+  background: #3a201d;
+  color: #f4aba3;
+}
+.universe-page[data-theme="dark"] .ct-error {
+  color: #f4aba3;
+}
+
+/* page-wide smooth hand-over between themes */
+.universe-page,
+.universe-page :is(.u-capsule, .to-card, .pt-card, .ct-form-card, .u-packages) {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+
+/* ============================================================
+   Dark theme — subpages (regulamin, polityka) + admin login
+   ============================================================ */
+html[data-theme="dark"] .lg {
+  background: #0e1015;
+  color: #eef0f6;
+}
+html[data-theme="dark"] .hv-theme-switch {
+  --ts-bg: #21252f;
+  --ts-pill: #343a48;
+  --ts-ink: #eef0f6;
+  --ts-muted: #9399ab;
+}
+html[data-theme="dark"] .admin-app .hv-theme-switch {
+  --ts-bg: var(--surface2);
+  --ts-pill: var(--surface);
+}
+html[data-theme="dark"] .lg-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 .5H.5V48' fill='none' stroke='%23262b38'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] .lg-capsule {
+  background: rgb(23 26 34 / 0.86);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 12px 32px -16px rgb(0 0 0 / 0.6);
+}
+html[data-theme="dark"] .lg-brand,
+html[data-theme="dark"] .lg-nav a:hover,
+html[data-theme="dark"] .lg-card p:first-child {
+  color: #eef0f6;
+}
+html[data-theme="dark"] .lg-nav {
+  background: rgb(255 255 255 / 0.05);
+}
+html[data-theme="dark"] .lg-nav a {
+  color: #c9cdd9;
+}
+html[data-theme="dark"] :is(.lg-nav a[aria-current="page"], .lg-kicker) {
+  background: #21252f;
+  color: #9db3ff;
+}
+html[data-theme="dark"] .lg-back:hover {
+  background: #eef0f6;
+  color: #12141c;
+}
+html[data-theme="dark"] .lg-card {
+  background: #171a22;
+  color: #c9cdd9;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+html[data-theme="dark"] .lg-card p {
+  border-left-color: #2a3350;
+}
+html[data-theme="dark"] .lg-foot {
+  color: #9399ab;
+}
+html[data-theme="dark"] .lg-foot a {
+  color: #9db3ff;
+}
+
+html[data-theme="dark"] .admin-login {
+  background: #0e1015;
+  color: #eef0f6;
+  --color-ink: #eef0f6;
+  --color-canvas: #0e1015;
+}
+html[data-theme="dark"] .admin-login-label,
+html[data-theme="dark"] .admin-login-card h1 + p,
+html[data-theme="dark"] .admin-login-back {
+  color: #b4b9c7 !important;
+}
+html[data-theme="dark"] .admin-login-card {
+  background: #171a22;
+  border-color: #2a2f3b;
+  color: #eef0f6;
+}
+html[data-theme="dark"]
+  :is(.admin-login-card input, .admin-login-password-toggle) {
+  border-color: #363c4a;
+  background: #21252f;
+  color: #eef0f6;
+}
+html[data-theme="dark"] .admin-login-password-toggle:hover {
+  background: #2a2f3b;
+}
+html[data-theme="dark"]
+  :is(.admin-login-card .admin-auth-info, .admin-login-footer) {
+  color: #8d93a5;
+  border-color: #2a2f3b;
+}
+html[data-theme="dark"] .admin-login a:hover {
+  color: #9db3ff;
+}
+
+@media (max-width: 639px) {
+  .hv-theme-switch {
+    --ts-w: 32px;
+    height: 40px;
+  }
+}
+
+/* sliding nav highlight */
+.universe-page[data-theme="dark"] .u-desktop-nav .u-nav-pill {
+  background: var(--u-accent-soft);
+  box-shadow: inset 0 0 0 1px rgb(91 130 255 / 0.25);
+}
+
+html[data-theme="dark"] .admin-login-label {
+  background: #171a22 !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06) !important;
+}
+
+/* phones: logo + theme switch fit the capsule; buying stays one tap away
+   in the hero and the bottom tab bar */
+@media (max-width: 480px) {
+  .universe-page .u-header-cta {
+    display: none;
+  }
+}
+
+/* Sections scrolled out of view (data-offscreen, set in effects.tsx) pause
+   their looping animations; they resume where they left off. */
+.universe-page [data-offscreen],
+.universe-page [data-offscreen] *,
+.universe-page [data-offscreen] *::before,
+.universe-page [data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/* hero miniature (laptop + phone): its own light surfaces follow the theme */
+.universe-page[data-theme="dark"] :is(.mk-dialog, .mk-sheet, .mk-done) {
+  background: #13161e;
+}
+.universe-page[data-theme="dark"]
+  :is(.mk-close, .mk-summary, .mk-input, .mk-services li, .mk-notif) {
+  background: var(--u-surface-2);
+  color: var(--u-ink);
+}
+/* calendar days and time slots keep the accent on the picked one */
+.universe-page[data-theme="dark"]
+  :is(.mk-days, .mk-slots)
+  span:not(.is-picked) {
+  background: var(--u-surface-2);
+  color: var(--u-ink);
+}
+.universe-page[data-theme="dark"] .mk-code i {
+  background: var(--u-surface-3);
+}
+.universe-page[data-theme="dark"] .mk-nav-pill {
+  background: var(--u-accent-soft);
+}
+.universe-page[data-theme="dark"] :is(.mk-capsule, .mk-pcapsule) {
+  background: rgb(23 26 34 / 0.88);
+}
+.universe-page[data-theme="dark"] .mk-tabbar {
+  background: rgb(23 26 34 / 0.92);
+}
+.universe-page[data-theme="dark"] .mk-cat {
+  background: rgb(23 26 34 / 0.8);
+}
+
+/* purchase/booking dialog stays a light sheet over the dimmed dark page:
+   its controls carry light colours, so the light tokens come back inside */
+.universe-page[data-theme="dark"] .dlg-panel {
+  --u-bg: #f3f4f9;
+  --u-surface: #ffffff;
+  --u-surface-2: #eceef6;
+  --u-surface-3: #e3e6f1;
+  --u-ink: #12141c;
+  --u-ink-2: #2b2f3d;
+  --u-muted: #646a7c;
+  --u-border: #e2e5ef;
+  --u-accent: #3e6bff;
+  --u-accent-ink: #2a52e8;
+  --u-accent-soft: #e5ebff;
+  color: var(--u-ink);
+  color-scheme: light;
+}

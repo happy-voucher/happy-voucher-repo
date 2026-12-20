@@ -1,0 +1,718 @@
+/* ============================================================
+   07 / kontakt: envelope stage (left) + contact form (right).
+   .ct-stage[data-state] = idle | typing | sending | sent | error
+   Base styles hold each state's final pose; keyframes only animate
+   into it, so reduced motion simply shows the end result.
+   ============================================================ */
+
+.ct-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* ---------- dark stage ---------- */
+.ct-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 480px;
+  overflow: hidden;
+  padding: 28px;
+  border-radius: var(--u-radius-lg);
+  background: var(--u-ink);
+  color: #fff;
+  isolation: isolate;
+}
+.ct-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.1' fill='%23ffffff' fill-opacity='.12'/%3E%3C/svg%3E");
+  -webkit-mask: linear-gradient(#000, transparent 75%);
+  mask: linear-gradient(#000, transparent 75%);
+}
+.ct-scene {
+  display: block;
+  width: min(100%, 380px);
+  margin: 6px auto 0;
+  overflow: visible;
+}
+.ct-stage-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ct-stage-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.ct-stage-cta {
+  flex: none;
+}
+.ct-stage-star {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  width: 30px;
+  height: 30px;
+  color: var(--u-accent);
+  animation: ct-spin 14s linear infinite;
+}
+.ct-direct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ct-direct :is(a, span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.ct-direct a:hover {
+  background: #fff;
+  color: var(--u-ink);
+}
+.ct-direct .u-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- scene parts ---------- */
+.ct-orbit circle {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.14);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 9;
+  transform-origin: 160px 132px;
+  animation: ct-spin 40s linear infinite;
+}
+.ct-dots circle {
+  fill: var(--u-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ct-twinkle 3.2s ease-in-out calc(var(--i) * -0.8s) infinite;
+}
+.ct-env,
+.ct-float,
+.ct-letter,
+.ct-flap {
+  transform-box: view-box;
+}
+.ct-env {
+  transform-origin: 160px 140px;
+}
+.ct-float {
+  animation: ct-float 5s ease-in-out infinite;
+}
+.ct-env-back {
+  fill: #2a2f3e;
+}
+.ct-env-front {
+  fill: #3e6bff;
+}
+.ct-env-fold {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ct-flap {
+  fill: #2a52e8;
+  transform-origin: 160px 112px;
+  transition: transform 0.32s var(--u-ease);
+}
+.ct-flap--front {
+  transform: scaleY(1);
+}
+.ct-flap--back {
+  transform: scaleY(0);
+  transition-delay: 0s;
+}
+.ct-letter {
+  transform: translateY(56px);
+  transition: transform 0.7s var(--u-spring);
+}
+.ct-v-body {
+  fill: #fff;
+}
+.ct-l-from {
+  fill: #12141c;
+  font-size: 11px;
+  font-weight: 750;
+}
+.ct-l-topic {
+  fill: #3e6bff;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ct-l-line {
+  fill: #d5d9e6;
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition:
+    transform 0.35s var(--u-ease),
+    fill 0.3s;
+}
+.ct-stage:not([data-state="idle"]) .ct-l-line {
+  fill: #12141c;
+}
+.ct-v-stamp circle {
+  fill: #3e6bff;
+}
+.ct-v-stamp path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.ct-v-stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ct-spin 9s linear infinite;
+}
+.ct-seal {
+  pointer-events: none;
+}
+.ct-seal-in {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+}
+.ct-seal-in circle {
+  fill: #fff;
+}
+.ct-seal-in path {
+  fill: none;
+  stroke: #2a52e8;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ct-trail path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+}
+
+/* typing: flap opens, letter rises and follows the form */
+.ct-stage:is([data-state="typing"], [data-state="error"]) .ct-flap--front {
+  transform: scaleY(0);
+}
+.ct-stage:is([data-state="typing"], [data-state="error"]) .ct-flap--back {
+  transform: scaleY(1);
+  transition-delay: 0.22s;
+}
+.ct-stage:is([data-state="typing"], [data-state="error"]) .ct-letter {
+  transform: translateY(0);
+  transition-delay: 0.36s;
+}
+.ct-stage[data-state="error"] .ct-env {
+  animation: ct-shake 0.5s var(--u-ease);
+}
+
+/* sending: letter in → flap closes → sealed → envelope flies away */
+.ct-stage[data-state="sending"] .ct-float {
+  animation: none;
+}
+.ct-stage[data-state="sending"] .ct-letter {
+  transform: translateY(56px);
+  transition: none;
+  animation: ct-letter-in 0.5s var(--u-ease) backwards;
+}
+.ct-stage[data-state="sending"] .ct-flap--back {
+  transform: scaleY(0);
+  transition: none;
+  animation: ct-unscale 0.22s ease-in 0.45s backwards;
+}
+.ct-stage[data-state="sending"] .ct-flap--front {
+  transform: scaleY(1);
+  transition: none;
+  animation: ct-flap-close 0.3s var(--u-ease) 0.66s backwards;
+}
+.ct-stage[data-state="sending"] .ct-seal-in {
+  transform: scale(1);
+  animation: ct-pop 0.35s var(--u-spring) 0.92s backwards;
+}
+.ct-stage[data-state="sending"] .ct-env {
+  opacity: 0;
+  transform: translate(270px, -200px) rotate(-18deg) scale(0.4);
+  animation: ct-fly 0.6s cubic-bezier(0.55, 0, 0.8, 0.2) 1.08s backwards;
+}
+.ct-stage[data-state="sending"] .ct-trail path {
+  animation: ct-trail 0.6s ease-out calc(1.1s + var(--i) * 0.06s);
+}
+
+/* sent: a fresh sealed envelope swoops back in */
+.ct-stage[data-state="sent"] .ct-env {
+  animation: ct-return 0.9s var(--u-spring) backwards;
+}
+.ct-stage[data-state="sent"] .ct-seal-in {
+  transform: scale(1);
+  animation: ct-pop 0.4s var(--u-spring) 0.6s backwards;
+}
+
+@keyframes ct-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes ct-letter-in {
+  from {
+    transform: translateY(0);
+  }
+}
+@keyframes ct-unscale {
+  from {
+    transform: scaleY(1);
+  }
+}
+@keyframes ct-flap-close {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes ct-pop {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+  60% {
+    transform: scale(1.25) rotate(6deg);
+  }
+}
+@keyframes ct-fly {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-14px, 10px) rotate(4deg) scale(1.02);
+  }
+}
+@keyframes ct-trail {
+  from {
+    stroke-dashoffset: 30;
+    opacity: 1;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -30;
+    opacity: 0;
+  }
+}
+@keyframes ct-return {
+  from {
+    opacity: 0;
+    transform: translate(-260px, 70px) rotate(14deg) scale(0.6);
+  }
+}
+@keyframes ct-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@keyframes ct-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ct-twinkle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.4);
+    opacity: 0.35;
+  }
+}
+
+/* ---------- form card ---------- */
+.ct-form-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: var(--u-radius-lg);
+  background: var(--u-surface);
+  box-shadow: var(--u-shadow-sm);
+}
+.ct-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+}
+.ct-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.ct-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ct-field-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ct-field label,
+.ct-topics legend {
+  color: var(--u-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ct-count {
+  color: var(--u-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ct-field :is(input, textarea) {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background: var(--u-surface-2);
+  color: var(--u-ink);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.25s;
+}
+.ct-field textarea {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.ct-field :is(input, textarea)::placeholder {
+  color: var(--u-muted);
+}
+.ct-field :is(input, textarea):hover {
+  background: #e4e7f1;
+}
+.ct-field :is(input, textarea):focus {
+  border-color: var(--u-accent);
+  background: var(--u-surface);
+  box-shadow: 0 0 0 4px var(--u-accent-soft);
+}
+.ct-field[data-error] :is(input, textarea) {
+  border-color: #c9372c;
+  background: #fdf0ee;
+}
+.ct-error {
+  color: #b3261e;
+  font-size: 13px;
+  font-weight: 650;
+  animation: ct-rise 0.3s var(--u-ease);
+}
+
+.ct-topics {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ct-topics legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.ct-topics > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ct-topics label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--u-surface-2);
+  color: var(--u-ink);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.35s var(--u-spring);
+}
+.ct-topics label:hover {
+  transform: translateY(-2px);
+}
+.ct-topics label[data-on] {
+  background: var(--u-accent);
+  color: #fff;
+}
+.ct-topics input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ct-topics label:has(input:focus-visible) {
+  outline: 3px solid var(--u-accent);
+  outline-offset: 2px;
+}
+
+.ct-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.ct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: auto;
+}
+.ct-legal {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--u-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ct-legal a {
+  color: var(--u-accent-ink);
+}
+.ct-send {
+  flex: none;
+  gap: 10px;
+  min-width: 150px;
+  overflow: hidden;
+}
+.ct-send svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--u-spring);
+}
+.ct-send:hover svg {
+  transform: translate(3px, -3px) rotate(-8deg);
+}
+.ct-send[data-busy] svg {
+  animation: ct-plane 0.9s var(--u-ease) infinite;
+}
+.ct-send:disabled {
+  cursor: progress;
+}
+@keyframes ct-plane {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(26px, -26px);
+    opacity: 0;
+  }
+  46% {
+    transform: translate(-26px, 26px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+.ct-notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fdf0ee;
+  color: #b3261e;
+  font-size: 14px;
+  font-weight: 650;
+  animation: ct-rise 0.35s var(--u-ease);
+}
+
+/* success */
+.ct-done {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 8px;
+  text-align: center;
+  animation: ct-rise 0.5s var(--u-spring);
+}
+.ct-done-badge svg {
+  width: 84px;
+  height: 84px;
+}
+.ct-done-badge circle {
+  fill: var(--u-accent-soft);
+  stroke: var(--u-accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 151;
+  animation: ct-draw 0.7s var(--u-ease) backwards;
+}
+.ct-done-badge path {
+  fill: none;
+  stroke: var(--u-accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 34;
+  animation: ct-draw-check 0.45s var(--u-ease) 0.55s backwards;
+}
+@keyframes ct-draw {
+  from {
+    stroke-dashoffset: 151;
+  }
+}
+@keyframes ct-draw-check {
+  from {
+    stroke-dashoffset: 34;
+  }
+}
+.ct-done h3 {
+  margin: 8px 0 0;
+  font-size: 24px;
+}
+.ct-done p {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--u-ink-2);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ct-again {
+  margin-top: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u-surface-2);
+  color: var(--u-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.ct-again:hover {
+  background: var(--u-ink);
+  color: #fff;
+}
+@keyframes ct-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .ct-grid {
+    grid-template-columns: 1fr;
+  }
+  .ct-stage {
+    min-height: 0;
+  }
+}
+@media (max-width: 560px) {
+  .ct-stage,
+  .ct-form-card {
+    padding: 20px;
+  }
+  .ct-row {
+    grid-template-columns: 1fr;
+  }
+  .ct-send {
+    width: 100%;
+  }
+}
+
+/* ---------- retro skin ---------- */
+.universe-page[data-retro] .ct-form-card {
+  border: var(--rt-bevel) !important;
+  border-radius: 0 !important;
+  background: #c0c0c0 !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  color: #000;
+}
+.universe-page[data-retro] .ct-stage {
+  border: var(--rt-bevel);
+  border-radius: 0;
+  background: #000;
+  box-shadow: 4px 4px 0 #000;
+}
+.universe-page[data-retro] .ct-field :is(input, textarea) {
+  border: 2px inset #fff !important;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+.universe-page[data-retro]
+  :is(.ct-topics label, .ct-again, .ct-direct a, .ct-direct span) {
+  border: 2px outset #fff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000;
+}
+.universe-page[data-retro] .ct-topics label[data-on] {
+  border-style: inset;
+  background: #000080;
+  color: #ff0;
+}

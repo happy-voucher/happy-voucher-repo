@@ -1,0 +1,460 @@
+/* ============================================================
+   Retro "90s home page" mode — .universe-page[data-retro]
+   A deliberately tacky skin: star tiles, Comic Sans, WordArt-ish
+   rainbow headings, Windows 95 bevels, blinking and a marquee.
+   Everything keeps working; only the look changes.
+   ============================================================ */
+
+/* ---------- toggle in the navbar (both modes) ---------- */
+.u-retro-toggle {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--u-surface-2);
+  color: var(--u-ink);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.3s var(--u-spring);
+}
+.u-retro-toggle:hover {
+  background: var(--u-ink);
+  color: #fff;
+  transform: rotate(-4deg);
+}
+.u-retro-toggle:active {
+  transform: scale(0.94);
+}
+
+/* ---------- retro palette: re-skin the design tokens ---------- */
+.universe-page[data-retro] {
+  --u-bg: #000080;
+  --u-surface: #c0c0c0;
+  --u-surface-2: #d4d0c8;
+  --u-surface-3: #a8a8a8;
+  --u-ink: #000;
+  --u-ink-2: #000;
+  --u-muted: #303030;
+  --u-border: #808080;
+  --u-accent: #0000ee;
+  --u-accent-ink: #0000aa;
+  --u-accent-soft: #ffff99;
+  --u-shadow-sm: none;
+  --u-shadow-md: none;
+  --u-shadow-lg: none;
+  --rt-bevel: 3px outset #fff;
+  background: #000080
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='8' cy='10' r='1'/%3E%3Ccircle cx='40' cy='6' r='.8'/%3E%3Ccircle cx='54' cy='34' r='1.2'/%3E%3Ccircle cx='22' cy='44' r='.7'/%3E%3Ccircle cx='34' cy='58' r='1'/%3E%3C/g%3E%3Cpath d='M30 22l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z' fill='%23ffff00'/%3E%3C/svg%3E");
+  color: #fff;
+  font-family:
+    "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive;
+}
+/* CRT "power on" flash as an overlay (animating the content itself
+   would turn the fixed navbar into a scrolling one for a moment) */
+.universe-page[data-retro]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.35) 0 2px,
+      transparent 2px 4px
+    ),
+    #fff;
+  opacity: 0;
+  animation: rt-boot 0.8s steps(8) both;
+}
+.universe-page[data-retro] *,
+.universe-page[data-retro] *::before,
+.universe-page[data-retro] *::after {
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  font-family: inherit;
+}
+.universe-page[data-retro] :is(code, .u-mono, .mk-type-code, .dlg-code) {
+  font-family: "Courier New", monospace !important;
+}
+
+/* things that only make sense in the modern look */
+.universe-page[data-retro]
+  :is(.u-hero-fx, .u-gridzone, .u-squiggle, .u-goo, .u-ripple) {
+  display: none !important;
+}
+
+/* ---------- Windows 95 panels ---------- */
+.universe-page[data-retro]
+  :is(
+    .u-capsule,
+    .u-ribbon,
+    .u-filters,
+    .to-card,
+    .u-packages,
+    .st-list li,
+    .pt-card,
+    .fq-questions,
+    .fq-chat,
+    .u-checker-grid,
+    .sm-list,
+    .u-tabbar,
+    .u-hero-category,
+    .u-kicker,
+    .pk-tcard,
+    .rt-counter,
+    .rt-best
+  ) {
+  border: var(--rt-bevel) !important;
+  background-color: #c0c0c0 !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  color: #000;
+}
+.universe-page[data-retro] .to {
+  filter: none;
+}
+.universe-page[data-retro] .to-card {
+  -webkit-mask: none;
+  mask: none;
+}
+.universe-page[data-retro] .u-capsule {
+  background: #c0c0c0 !important;
+}
+
+/* ---------- Windows 95 buttons ---------- */
+.universe-page[data-retro]
+  :is(
+    .u-button,
+    .u-goo-btn,
+    .to-buy,
+    .pt-link,
+    .sm-trigger,
+    .u-filters button,
+    .u-demo-codes button,
+    .fq-reset,
+    .u-motion-toggle,
+    .u-retro-toggle,
+    .fq-questions button,
+    .u-search input,
+    .u-code-input,
+    .fq-more,
+    .fq-compose
+  ) {
+  border: 2px outset #fff !important;
+  background: #c0c0c0 !important;
+  color: #000 !important;
+  box-shadow: 1px 1px 0 #000 !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+.universe-page[data-retro]
+  :is(
+    .u-button,
+    .u-goo-btn,
+    .to-buy,
+    .pt-link,
+    .sm-trigger,
+    .u-filters button,
+    .u-retro-toggle
+  ):active {
+  border-style: inset !important;
+  transform: none !important;
+}
+.universe-page[data-retro] .u-button::before {
+  display: none;
+}
+.universe-page[data-retro] .u-goo-btn {
+  padding: 0 28px;
+  color: #000 !important;
+}
+.universe-page[data-retro] .u-goo-label {
+  color: #000;
+}
+.universe-page[data-retro] .to-buy {
+  max-width: 220px;
+  gap: 10px;
+}
+.universe-page[data-retro] .to-buy span {
+  opacity: 1;
+}
+.universe-page[data-retro]
+  :is(
+    .u-filters button[aria-pressed="true"],
+    .fq-questions button[aria-pressed="true"]
+  ) {
+  border-style: inset !important;
+  background: #000080 !important;
+  color: #fff !important;
+}
+.universe-page[data-retro] .u-retro-toggle {
+  background: #ff0 !important;
+}
+
+/* ---------- typography ---------- */
+.universe-page[data-retro] :is(h1, h2) {
+  font-family: Impact, "Arial Black", "Comic Sans MS", sans-serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em !important;
+  color: #ff0;
+  text-shadow:
+    3px 3px 0 #f0f,
+    6px 6px 0 #000;
+  animation: rt-rainbow 2.4s steps(6) infinite;
+}
+.universe-page[data-retro] :is(h1, h2) * {
+  color: inherit;
+  text-shadow: inherit;
+}
+.universe-page[data-retro] .u-line {
+  overflow: visible;
+}
+.universe-page[data-retro]
+  :is(
+    .u-hero-description,
+    .u-section-heading > p,
+    .u-hero-perks,
+    .u-partners h2
+  ) {
+  color: #0ff !important;
+}
+.universe-page[data-retro] :is(.u-desktop-nav a, .u-brand, .ft-cols a) {
+  color: #0000ee !important;
+  text-decoration: underline !important;
+}
+.universe-page[data-retro] .ft-cols a {
+  color: #0ff !important;
+}
+.universe-page[data-retro] .u-desktop-nav ul {
+  background: transparent;
+}
+.universe-page[data-retro] :is(.u-nav-pill, .u-tab-pill) {
+  display: none;
+}
+.universe-page[data-retro] .u-brand {
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+}
+.universe-page[data-retro] .u-kicker {
+  color: #f00 !important;
+  animation: rt-blink 1s steps(1) infinite;
+}
+.universe-page[data-retro] .to-badge::after {
+  content: "NEW!";
+  margin-left: 4px;
+  padding: 0 4px;
+  background: #f00;
+  color: #ff0;
+  font-size: 10px;
+  animation: rt-blink 0.8s steps(1) infinite;
+}
+.universe-page[data-retro] .u-starfield span {
+  animation-duration: 0.8s, 2s;
+}
+.universe-page[data-retro] .u-starfield svg {
+  color: #ff0;
+  animation-duration: 2s;
+}
+
+/* dark band and footer go full 90s */
+.universe-page[data-retro] .u-dark-band {
+  --band: #008080;
+  --band-card: #000080;
+  border-top: 6px ridge #c0c0c0;
+  border-bottom: 6px ridge #c0c0c0;
+}
+.universe-page[data-retro] .ft-card {
+  background: #000 !important;
+  border-top: 6px ridge #c0c0c0;
+}
+.universe-page[data-retro] .ft-giant span {
+  animation: rt-rainbow 2s calc(var(--i) * 0.15s) steps(6) infinite;
+}
+
+/* purchase / booking dialog */
+.universe-page[data-retro] [role="dialog"] {
+  border: var(--rt-bevel) !important;
+  background: #c0c0c0 !important;
+  box-shadow: 6px 6px 0 #000 !important;
+}
+.universe-page[data-retro] .dlg-head {
+  background: #000080;
+  color: #fff;
+}
+.universe-page[data-retro] .dlg-head h2 {
+  color: #fff;
+  animation: none;
+  text-shadow: none;
+  font-style: normal;
+}
+
+/* ---------- the retro banner ---------- */
+.rt {
+  margin-top: 104px;
+  padding: 14px;
+  border: 4px ridge #c0c0c0;
+  background: #000;
+  color: #fff;
+  text-align: center;
+}
+.rt-title {
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(26px, 4vw, 44px);
+  font-style: italic;
+  color: #ff0;
+  text-shadow:
+    3px 3px 0 #f00,
+    6px 6px 0 #00f;
+  animation: rt-rainbow 2s steps(6) infinite;
+}
+.rt-marquee {
+  margin: 10px 0;
+  overflow: hidden;
+  border: 2px inset #c0c0c0;
+  background: #000080;
+  color: #0f0;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rt-marquee span {
+  display: inline-block;
+  padding: 6px 0 6px 100%;
+  animation: rt-marquee 16s linear infinite;
+}
+.rt-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.rt-counter,
+.rt-best {
+  padding: 8px;
+  font-size: 13px;
+}
+.rt-counter small {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.rt-counter span {
+  display: inline-flex;
+  gap: 2px;
+}
+.rt-counter b {
+  display: inline-block;
+  min-width: 20px;
+  padding: 2px 4px;
+  border: 2px inset #808080;
+  background: #000;
+  color: #0f0;
+  font-family: "Courier New", monospace;
+  font-size: 20px;
+}
+.rt-construction {
+  padding: 12px 8px;
+  border: 6px solid transparent;
+  border-image: repeating-linear-gradient(45deg, #000 0 10px, #ff0 10px 20px) 6;
+  background: #ff0;
+  color: #000;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(16px, 2vw, 24px);
+}
+.rt-construction span {
+  margin: 0 8px;
+}
+.rt-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  margin-top: 12px !important;
+}
+.universe-page[data-retro] .rt-links a {
+  color: #0ff;
+  text-decoration: underline;
+}
+.rt-new {
+  padding: 0 6px;
+  background: #f00;
+  color: #ff0;
+  font-weight: 700;
+}
+.rt-blink {
+  animation: rt-blink 1s steps(1) infinite;
+}
+.universe-page[data-retro] .u-hero {
+  padding-top: 40px;
+}
+
+@keyframes rt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes rt-marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes rt-rainbow {
+  0%,
+  100% {
+    color: #ff0;
+  }
+  17% {
+    color: #f80;
+  }
+  33% {
+    color: #f00;
+  }
+  50% {
+    color: #f0f;
+  }
+  67% {
+    color: #0ff;
+  }
+  83% {
+    color: #0f0;
+  }
+}
+@keyframes rt-boot {
+  0% {
+    opacity: 1;
+    transform: scaleY(0.01);
+  }
+  35% {
+    opacity: 0.9;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .rt {
+    margin-top: 90px;
+  }
+  .rt-row {
+    grid-template-columns: 1fr;
+  }
+  .universe-page[data-retro] .u-hero {
+    padding-top: 30px;
+  }
+}
+@media (max-width: 639px) {
+  .u-retro-toggle {
+    height: 40px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}

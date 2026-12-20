@@ -1,0 +1,282 @@
+/* ============================================================
+   Purchase / booking dialog motion
+   open: blurred backdrop + spring pop (bottom sheet on phones)
+   steps: slide in from the side we are moving to
+   success: popping check, drawn tick, asterisk burst, voucher
+            code "decoding", booking receipt "printing"
+   close: real exit animation (controller waits ~260 ms)
+   Base styles are the final state, so reduced motion is static.
+   ============================================================ */
+
+.dlg-overlay {
+  background: rgb(24 33 48 / 0.46);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: dlg-overlay-in 0.35s ease both;
+}
+.dlg-overlay[data-closing] {
+  animation: dlg-overlay-out 0.26s ease forwards;
+}
+
+.dlg-panel {
+  transform-origin: 50% 85%;
+  animation: dlg-in 0.6s var(--u-spring) both;
+}
+.dlg-panel[data-sheet] {
+  animation: dlg-sheet-in 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.04) both;
+}
+.dlg-panel[data-closing] {
+  animation: dlg-out 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.dlg-panel[data-sheet][data-closing] {
+  animation: dlg-sheet-out 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* contents cascade in when the dialog opens */
+.dlg-head > *,
+.dlg-steps,
+.dlg-foot {
+  animation: dlg-rise 0.5s var(--u-spring) both;
+}
+.dlg-head > :nth-child(2) {
+  animation: dlg-close-in 0.6s 0.15s var(--u-spring) both;
+}
+.dlg-steps {
+  animation-delay: 0.1s;
+}
+.dlg-foot {
+  animation-delay: 0.18s;
+}
+.dlg-head button {
+  transition:
+    background 0.2s,
+    transform 0.35s var(--u-spring);
+}
+.dlg-head button:hover {
+  transform: rotate(90deg);
+}
+
+/* progress bars: the current one fills in */
+.dlg-bar {
+  transform-origin: left;
+  transition: background 0.5s;
+}
+.dlg-bar[data-now] {
+  animation: dlg-bar 0.7s var(--u-ease) both;
+}
+
+/* step change: slide from the direction of travel */
+.dlg-body > * {
+  animation: dlg-step-next 0.45s var(--u-spring) both;
+}
+.dlg-body[data-dir="back"] > * {
+  animation-name: dlg-step-back;
+}
+.dlg-body > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.dlg-body > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.dlg-body > :nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+
+/* footer buttons */
+.dlg-next {
+  transition:
+    background 0.25s,
+    transform 0.3s var(--u-spring),
+    box-shadow 0.3s;
+}
+.dlg-next:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -12px rgb(62 107 255 / 0.7) !important;
+}
+.dlg-next:not(:disabled):active,
+.dlg-back:active {
+  transform: scale(0.96);
+}
+.dlg-next[data-busy] {
+  animation: dlg-busy 1.2s ease-in-out infinite;
+}
+.dlg-back {
+  transition:
+    border-color 0.2s,
+    transform 0.3s var(--u-spring);
+}
+
+/* ---------- success ---------- */
+.dlg-check {
+  position: relative;
+  animation: dlg-check-pop 0.6s 0.12s var(--u-spring) both;
+}
+.dlg-check::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #2f9e6e;
+  opacity: 0;
+  animation: dlg-ring 0.9s 0.3s ease-out both;
+}
+.dlg-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: dlg-draw 0.45s 0.38s ease-out both;
+}
+.dlg-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+.dlg-burst svg {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  color: var(--u-accent, #3e6bff);
+  opacity: 0;
+  animation: dlg-burst 0.95s calc(0.3s + var(--i) * 0.012s) ease-out both;
+}
+.dlg-burst svg:nth-child(3n) {
+  color: #e5c67e;
+}
+.dlg-burst svg:nth-child(4n) {
+  color: #2f9e6e;
+}
+.dlg-ticket {
+  animation: dlg-ticket 0.75s calc(0.25s + var(--i) * 0.12s) var(--u-spring)
+    both;
+}
+.dlg-code {
+  animation: dlg-decode 1s calc(0.45s + var(--i, 0) * 0.12s) ease-out both;
+}
+.dlg-receipt {
+  animation: dlg-print 1s 0.3s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes dlg-overlay-in {
+  from {
+    background: rgb(24 33 48 / 0);
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes dlg-overlay-out {
+  to {
+    background: rgb(24 33 48 / 0);
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes dlg-in {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateY(46px) scale(0.92) rotateX(10deg);
+  }
+}
+@keyframes dlg-out {
+  to {
+    opacity: 0;
+    transform: translateY(26px) scale(0.95);
+  }
+}
+@keyframes dlg-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dlg-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes dlg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes dlg-close-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+}
+@keyframes dlg-bar {
+  from {
+    transform: scaleX(0.12);
+  }
+}
+@keyframes dlg-step-next {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+@keyframes dlg-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+}
+@keyframes dlg-busy {
+  50% {
+    box-shadow: 0 0 0 7px rgb(62 107 255 / 0.18);
+  }
+}
+@keyframes dlg-check-pop {
+  from {
+    transform: scale(0) rotate(-45deg);
+  }
+}
+@keyframes dlg-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+@keyframes dlg-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@keyframes dlg-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-74px) rotate(180deg) scale(1);
+  }
+}
+@keyframes dlg-ticket {
+  from {
+    opacity: 0;
+    transform: translateY(34px) rotate(-4deg) scale(0.9);
+  }
+}
+@keyframes dlg-decode {
+  from {
+    opacity: 0;
+    letter-spacing: 0.5em;
+    filter: blur(6px);
+  }
+}
+@keyframes dlg-print {
+  from {
+    clip-path: inset(0 0 100% 0 round 22px);
+    transform: translateY(-10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 22px);
+  }
+}

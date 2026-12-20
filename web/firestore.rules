@@ -1,0 +1,162 @@
+rules_version = '2';
+// Prototype data model (dedicated demo project, not the colleague's production API):
+// hvDemoAdmin/state: version:int=1, revision:int, payload:JSON string<=650KB,
+//                   updatedAt:timestamp. Only verified project owner can read/write.
+// hvDemoPublic/catalog: version:int=1, payload:public catalog JSON<=150KB,
+//                       updatedAt:timestamp. Contains no customers or issued codes.
+// hvSettings/connections: source:firebase|api, apiBaseUrl:string<=500,
+//                         updatedAt:timestamp. Owner writes; authenticated demo visitors read.
+// hvDemoEvents/{uid_eventId}: version:int=1, ownerUid:string<=128 (immutable),
+//     kind:order|booking, payload:isolated demo event JSON<=64KB,
+//     createdAt:timestamp (immutable). Visitor creates/reads own events; owner imports.
+// hvDemoVoucherViews/{code}: version:int=1, code:string (immutable path),
+//     payload:sanitized voucher state JSON<=20KB, updatedAt:timestamp.
+//     No buyer, email, payment, order history, or credentials. Get by bearer code only;
+//     listing is denied. Only the verified owner publishes these derived views.
+// Visitor payloads are untrusted, bounded envelopes. Admin import revalidates and
+// reconstructs records; these events never grant roles or authorize real payments.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function authenticated() { return request.auth != null; }
+    function isAdmin() {
+      return authenticated()
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') == 'krystek7313@gmail.com';
+    }
+    function owner(uid) { return authenticated() && request.auth.uid == uid; }
+    function ownedEventPath(eventId) {
+      return authenticated() && eventId.matches('^' + request.auth.uid + '_.*');
+    }
+    function boundedText(value, maximum) { return value is string && value.size() > 0 && value.size() <= maximum; }
+    function fresh(value) { return value is timestamp && value == request.time; }
+    function validAdmin(data) {
+      return data.keys().hasAll(['version','revision','payload','updatedAt'])
+        && data.keys().hasOnly(['version','revision','payload','updatedAt'])
+        && data.version == 1 && data.revision is int && data.revision >= 1 && data.revision < 1000000000
+        && boundedText(data.payload,650000) && fresh(data.updatedAt);
+    }
+    function validCatalog(data) {
+      return data.keys().hasAll(['version','payload','updatedAt'])
+        && data.keys().hasOnly(['version','payload','updatedAt'])
+        && data.version == 1 && boundedText(data.payload,150000) && fresh(data.updatedAt);
+    }
+    function validConnection(data) {
+      return data.keys().hasAll(['source','apiBaseUrl','updatedAt'])
+        && data.keys().hasOnly(['source','apiBaseUrl','updatedAt'])
+        && data.source in ['firebase','api'] && data.apiBaseUrl is string && data.apiBaseUrl.size() <= 500
+        && (data.source == 'firebase' || data.apiBaseUrl.size() > 0)
+        && (data.apiBaseUrl == '' || data.apiBaseUrl.matches('^https://.+')
+          || data.apiBaseUrl.matches('^http://(localhost|127[.]0[.]0[.]1)(:[0-9]+)?(/.*)?$'))
+        && fresh(data.updatedAt);
+    }
+    function validVoucherView(data, code) {
+      return data.keys().hasAll(['version','code','payload','updatedAt'])
+        && data.keys().hasOnly(['version','code','payload','updatedAt'])
+        && data.version == 1 && data.code == code
+        && code.matches('^CHW-[A-Z0-9]{4}-[A-Z0-9]{4}$')
+        && boundedText(data.payload,20000) && fresh(data.updatedAt);
+    }
+    function validEvent(data) {
+      return data.keys().hasAll(['version','ownerUid','kind','payload','createdAt'])
+        && data.keys().hasOnly(['version','ownerUid','kind','payload','createdAt'])
+        && data.version == 1 && boundedText(data.ownerUid,128) && owner(data.ownerUid)
+        && data.kind in ['order','booking'] && boundedText(data.payload,64000) && fresh(data.createdAt);
+    }
+    function validMessage(data) {
+      return data.keys().hasAll(['version','ownerUid','name','email','topic','message','status','createdAt'])
+        && data.keys().hasOnly(['version','ownerUid','name','email','topic','message','status','createdAt'])
+        && data.version == 1 && boundedText(data.ownerUid,128) && owner(data.ownerUid)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && boundedText(data.email,120) && data.email.matches('^[^\\s@]+@[^\\s@]+[.][^\\s@]{2,}$')
+        && data.topic in ['voucher','booking','business','other']
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+        && data.status == 'new' && fresh(data.createdAt);
+    }
+    // ── per-user limiter: hvRateLimits/{uid} ───────────────────────────────
+    // m* = contact messages (1 / 60 s, 5 / 24 h), e* = demo orders and
+    // bookings (1 / 10 s, 30 / 24 h). A message or event can only be created
+    // in the same write as a valid bump of this document.
+    function limiterPrev() { return resource == null ? {} : resource.data; }
+    function bumped(next, prev, last, win, count, gapSeconds, perDay) {
+      return next[last] == request.time
+        && (!(last in prev) || request.time > prev[last] + duration.value(gapSeconds, 's'))
+        && ((win in prev) && request.time < prev[win] + duration.value(1, 'd')
+              ? next[win] == prev[win] && next[count] == prev[count] + 1
+              : next[win] == request.time && next[count] == 1)
+        && next[count] is int && next[count] <= perDay;
+    }
+    function onlyChanged(next, prev, keys) {
+      return next.diff(prev).affectedKeys().hasOnly(keys);
+    }
+    function limiterBumped(last) {
+      return getAfter(/databases/$(database)/documents/hvRateLimits/$(request.auth.uid)).data.get(last, null) == request.time;
+    }
+    match /hvRateLimits/{uid} {
+      allow read: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['mLast','mWindow','mCount','eLast','eWindow','eCount'])
+        && ((onlyChanged(request.resource.data, limiterPrev(), ['mLast','mWindow','mCount'])
+              && bumped(request.resource.data, limiterPrev(), 'mLast', 'mWindow', 'mCount', 60, 5))
+          || (onlyChanged(request.resource.data, limiterPrev(), ['eLast','eWindow','eCount'])
+              && bumped(request.resource.data, limiterPrev(), 'eLast', 'eWindow', 'eCount', 10, 30)));
+      allow delete: if false;
+    }
+    match /hvDemoAdmin/state {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validAdmin(request.resource.data) && request.resource.data.revision == 1;
+      allow update: if isAdmin() && validAdmin(request.resource.data)
+        && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
+    match /hvDemoPublic/catalog {
+      allow read: if authenticated();
+      allow create, update: if isAdmin() && validCatalog(request.resource.data);
+      allow delete: if false;
+    }
+    match /hvSettings/connections {
+      allow read: if authenticated();
+      allow create, update: if isAdmin() && validConnection(request.resource.data);
+      allow delete: if false;
+    }
+    match /hvDemoEvents/{eventId} {
+      // A transaction must be able to check its own not-yet-existing idempotency key.
+      allow read: if isAdmin() || (resource == null && ownedEventPath(eventId))
+        || (resource != null && owner(resource.data.ownerUid));
+      allow create: if validEvent(request.resource.data) && eventId.size() <= 180 && ownedEventPath(eventId)
+        && limiterBumped('eLast');
+      // Append-only: visitors cannot rewrite ownership, timestamps, or event history.
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /hvDemoVoucherViews/{code} {
+      allow get: if authenticated() && code.matches('^CHW-[A-Z0-9]{4}-[A-Z0-9]{4}$');
+      allow list: if false;
+      allow create, update: if isAdmin() && validVoucherView(request.resource.data, code);
+      allow delete: if false;
+    }
+    // Shared key for the partner API: administrator only, never visitors.
+    match /hvAdminSecrets/api {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['apiKey','updatedAt'])
+        && request.resource.data.keys().hasOnly(['apiKey','updatedAt'])
+        && request.resource.data.apiKey is string
+        && request.resource.data.apiKey.matches('^[A-Za-z0-9_-]{32,128}$')
+        && fresh(request.resource.data.updatedAt);
+      allow delete: if isAdmin();
+    }
+    // Contact form: any signed-in visitor (anonymous included) may send one
+    // well-formed message; only the admin can read, mark or delete them.
+    match /hvContactMessages/{messageId} {
+      allow read: if isAdmin();
+      allow create: if validMessage(request.resource.data) && limiterBumped('mLast');
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new','read','done'];
+      allow delete: if isAdmin();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
